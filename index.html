@@ -15,12 +15,6 @@
             overflow-x: hidden;
         }
 
-        .logo-text {
-            font-family: 'Chewy', cursive;
-            color: #8B5CF6; /* Яркий фиолетовый цвет */
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-
         .profile-pic {
             width: 30px;
             height: 30px;
@@ -53,6 +47,7 @@
             position: relative;
             padding-bottom: 100%; /* Соотношение сторон 1:1 */
             overflow: hidden;
+            cursor: pointer;
         }
         .profile-grid-item img {
             position: absolute;
@@ -159,6 +154,73 @@
             50% { transform: translateY(-20px) rotate(180deg); }
             100% { transform: translateY(0) rotate(360deg); }
         }
+
+        /* Modal styles */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto; /* Enable vertical scrolling */
+            background-color: rgba(0,0,0,0.9);
+            justify-content: flex-start; /* Align content to the top */
+            align-items: center;
+        }
+        .modal-content-wrapper {
+            width: 100%;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+        .modal-post {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+        }
+        .modal-post img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .close-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        .logo-text {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: transparent;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text.gradient-1 {
+            background-image: linear-gradient(to right, #ff6b6b, #feca57);
+        }
+
+        .logo-text.gradient-2 {
+            background-image: linear-gradient(to right, #3b82f6, #60a5fa);
+        }
+
     </style>
 </head>
 <body class="bg-gradient-to-br from-blue-100 via-pink-100 to-yellow-100">
@@ -177,8 +239,11 @@
             <div class="flex items-center space-x-4 sm:space-x-6">
                  <!-- Back Button -->
                 <a href="#" class="nav-icon"><i class="fas fa-arrow-left"></i></a>
-                <!-- Logo -->
-                <div class="text-lg sm:text-2xl font-semibold logo-text">Аниматоры БУМ</div>
+                <!-- Logo Text -->
+                <div>
+                    <span class="logo-text gradient-1">АНИМАТОРЫ</span>
+                    <span class="logo-text gradient-2">БУМ</span>
+                </div>
             </div>
            
             <!-- Navigation Icons -->
@@ -195,15 +260,15 @@
         </div>
     </header>
 
-    <main class="pt-16 max-w-5xl mx-auto px-4 sm:px-6 py-6">
+    <main class="pt-20 max-w-5xl mx-auto px-4 sm:px-6 py-6">
         <!-- Profile Header Section -->
         <div class="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-12 mb-8">
             <div class="flex-shrink-0">
-                <img class="profile-avatar" src="https://placehold.co/100x100/3b82f6/FFFFFF?text=A" alt="Animator Avatar">
+                <img class="profile-avatar" src="img/аниматоры фортнайт москва.png" alt="Animator Avatar">
             </div>
             <div class="flex-1 text-center sm:text-left">
-                <div class="text-xl sm:text-2xl font-light mb-2">@anima_boom</div>
-                <div class="text-base sm:text-lg font-semibold mb-1">Маша | Аниматор ✨</div>
+                <div class="text-xl sm:text-2xl font-light mb-2">@fortniteboom</div>
+                <div class="text-base sm:text-lg font-semibold mb-1">Аниматоры Фортнайт ✨</div>
                 <div class="flex justify-center sm:justify-start space-x-4 sm:space-x-6 mb-2">
                     <div class="text-sm">
                         <span class="font-semibold">62</span> постов
@@ -215,12 +280,15 @@
                         <span class="font-semibold">124</span> подписки
                     </div>
                 </div>
+                <!-- Description with "Read more/Collapse" functionality -->
                 <div class="text-sm">
-                    Организую незабываемые детские праздники и дни рождения! 🎈🎉
-                    <br>
-                    ✨ Интерактивные шоу, аквагрим, яркие костюмы.
-                    <br>
-                    Москва и Московская область. Пишите в Direct!
+                    <span id="description-text">
+                        Организую! незабываемые детские праздники и дни рождения! 🎈🎉
+                        ✨ Интерактивные шоу, аквагрим, яркие костюмы.
+                        <br>
+                        Москва и Московская область. Пишите в Direct!
+                    </span>
+                    <button id="read-more-btn" class="text-blue-500 font-semibold hidden">Читать далее</button>
                 </div>
             </div>
         </div>
@@ -240,23 +308,31 @@
         &copy; 2023 Аниматоры БУМ
     </footer>
 
+    <!-- The Modal -->
+    <div id="myModal" class="modal">
+        <span class="close-btn">&times;</span>
+        <div id="modal-content-wrapper" class="modal-content-wrapper">
+            <!-- Photos will be dynamically inserted here -->
+        </div>
+    </div>
+
     <script>
         const storiesData = [
-            { username: "Твоя...", imageUrl: "https://placehold.co/100x100/1e40af/FFFFFF?text=Y" },
+            { username: "Фортнайт", imageUrl: "/img/аниматоры фортнайт москва.png" },
             { username: "Алиса", imageUrl: "https://placehold.co/100x100/4ade80/FFFFFF?text=A" },
             { username: "Боб", imageUrl: "https://placehold.co/100x100/fde047/FFFFFF?text=B" },
             { username: "Чарли", imageUrl: "https://placehold.co/100x100/e879f9/FFFFFF?text=C" },
             { username: "Дэвид", imageUrl: "https://placehold.co/100x100/6b7280/FFFFFF?text=D" },
             { username: "Ева", imageUrl: "https://placehold.co/100x100/ef4444/FFFFFF?text=E" },
-            { username: "Фрэнк", imageUrl: "https://placehold.co/100x100/f97316/FFFFFF?text=F" },
-            { username: "Джен", imageUrl: "https://placehold.co/100x100/3b82f6/FFFFFF?text=J" },
-            { username: "Майк", imageUrl: "https://placehold.co/100x100/c084fc/FFFFFF?text=M" },
-            { username: "Оливия", imageUrl: "https://placehold.co/100x100/f43f5e/FFFFFF?text=O" },
-            { username: "Пол", imageUrl: "https://placehold.co/100x100/22d3ee/FFFFFF?text=P" },
+            { username: "Фрэнк", imageUrl: "https://placehold.co/600x600/f97316/FFFFFF?text=F" },
+            { username: "Джен", imageUrl: "https://placehold.co/600x600/3b82f6/FFFFFF?text=J" },
+            { username: "Майк", imageUrl: "https://placehold.co/600x600/c084fc/FFFFFF?text=M" },
+            { username: "Оливия", imageUrl: "https://placehold.co/600x600/f43f5e/FFFFFF?text=O" },
+            { username: "Пол", imageUrl: "https://placehold.co/600x600/22d3ee/FFFFFF?text=P" },
         ];
         
         const postsData = [
-            { imageUrl: "https://placehold.co/600x600/3182CE/FFFFFF?text=Anim+1", likes: 250 },
+            { imageUrl: "/img/аниматоры фортнайт москва.png", likes: 250 },
             { imageUrl: "https://placehold.co/600x600/63B3ED/FFFFFF?text=Anim+2", likes: 154 },
             { imageUrl: "https://placehold.co/600x600/90CDF4/FFFFFF?text=Anim+3", likes: 890 },
             { imageUrl: "https://placehold.co/600x600/6B46C1/FFFFFF?text=Anim+4", likes: 432 },
@@ -269,9 +345,12 @@
             { imageUrl: "https://placehold.co/600x600/48BB78/FFFFFF?text=Anim+11", likes: 765 },
             { imageUrl: "https://placehold.co/600x600/9AE6B4/FFFFFF?text=Anim+12", likes: 442 },
         ];
-
+        
         const storiesContainer = document.getElementById('stories-container');
         const postsContainer = document.getElementById('posts-container');
+        const modal = document.getElementById('myModal');
+        const modalContentWrapper = document.getElementById('modal-content-wrapper');
+        const closeBtn = document.querySelector('.close-btn');
 
         // Генерируем HTML для каждой сторис
         const storiesHTML = storiesData.map(story => `
@@ -285,18 +364,97 @@
         storiesContainer.innerHTML = storiesHTML;
 
         // Генерируем HTML для каждого поста
-        const postsHTML = postsData.map(post => `
-            <div class="profile-grid-item group">
+        const postsHTML = postsData.map((post, index) => `
+            <div class="profile-grid-item" data-index="${index}">
                 <img src="${post.imageUrl}" alt="Animation Photo">
-                <!-- Оверлей для лайков -->
-                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black bg-opacity-40 text-white cursor-pointer">
-                    <i class="fas fa-heart text-2xl mr-2"></i>
-                    <span class="text-lg font-semibold">${post.likes}</span>
-                </div>
             </div>
         `).join('');
 
         postsContainer.innerHTML = postsHTML;
+
+        // Handle clicks on the photos to open the modal
+        postsContainer.addEventListener('click', (e) => {
+            const gridItem = e.target.closest('.profile-grid-item');
+            if (gridItem) {
+                const index = parseInt(gridItem.dataset.index);
+                openModal(index);
+            }
+        });
+
+        // Function to open the modal
+        function openModal(startIndex) {
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent scrolling on the body
+
+            // Create a post element for each image
+            const allPostsHTML = postsData.map((post, index) => `
+                <div class="modal-post" data-index="${index}">
+                    <img src="${post.imageUrl}" alt="Animation Photo">
+                </div>
+            `).join('');
+            
+            modalContentWrapper.innerHTML = allPostsHTML;
+
+            // Scroll to the selected image
+            const selectedPost = modalContentWrapper.querySelector(`[data-index="${startIndex}"]`);
+            if (selectedPost) {
+                selectedPost.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Close modal on outside click or close button
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal || e.target === closeBtn) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto'; // Re-enable scrolling
+            }
+        });
+        
+        // "Read more/Collapse" functionality
+        const fullDescriptionText = `Аниматоры на праздник в стиле Fortnite
+Выбирайте незабываемый праздник с нашими аниматорами в костюмах Fortnite! Мы перенесём вас и ваших детей в мир любимой игры. В программе:
+
+Командные испытания с "зоной" и "бурями", где нужно работать сообща.
+
+
+Игровая валюта и сундуки с призами.
+
+Танцевальный баттл под популярные треки из игры.
+
+
+Квест с поиском легендарных предметов, чтобы собрать свой арсенал.
+
+Готовьтесь к самому весёлому "королевскому" празднику!
+Наши костюмы полностью копируют любимых героев Fortnite.
+
+Каждый ребёнок сможет почувствовать себя настоящим воином, но без единого выстрела.
+
+С нас — полный драйв и только мирные игры, с вас — весёлые крики и громкие аплодисменты.
+
+Зовите нас, и мы вместе построим праздник, который запомнится надолго! 🎈🎉`;
+        const descriptionElement = document.getElementById('description-text');
+        const readMoreBtn = document.getElementById('read-more-btn');
+        const TRUNCATE_LENGTH = 150;
+        let isExpanded = false;
+
+        // Check if the description is longer than the truncation length
+        if (fullDescriptionText.length > TRUNCATE_LENGTH) {
+            const truncatedText = fullDescriptionText.substring(0, TRUNCATE_LENGTH) + '...';
+            descriptionElement.innerHTML = truncatedText;
+            readMoreBtn.classList.remove('hidden');
+        }
+
+        readMoreBtn.addEventListener('click', () => {
+            isExpanded = !isExpanded;
+            if (isExpanded) {
+                descriptionElement.innerHTML = fullDescriptionText;
+                readMoreBtn.textContent = 'Свернуть';
+            } else {
+                const truncatedText = fullDescriptionText.substring(0, TRUNCATE_LENGTH) + '...';
+                descriptionElement.innerHTML = truncatedText;
+                readMoreBtn.textContent = 'Читать далее';
+            }
+        });
     </script>
 </body>
 </html>
